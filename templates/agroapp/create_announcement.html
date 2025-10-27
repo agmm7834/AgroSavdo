@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Yangi e'lon - AgroSavdo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus me-2"></i>Yangi e'lon yaratish
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Title -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label">
+                                    <i class="fas fa-heading me-1"></i>{{ form.title.label }}
+                                </label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.title.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>{{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.description.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <!-- Category -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    <i class="fas fa-th-large me-1"></i>{{ form.category.label }}
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.category.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Price -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.price.id_for_label }}" class="form-label">
+                                    <i class="fas fa-money-bill me-1"></i>{{ form.price.label }}
+                                </label>
+                                {{ form.price }}
+                                {% if form.price.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.price.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Quantity -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.quantity.id_for_label }}" class="form-label">
+                                    <i class="fas fa-sort-numeric-up me-1"></i>{{ form.quantity.label }}
+                                </label>
+                                {{ form.quantity }}
+                                {% if form.quantity.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.quantity.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Unit -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.unit.id_for_label }}" class="form-label">
+                                    <i class="fas fa-ruler me-1"></i>{{ form.unit.label }}
+                                </label>
+                                {{ form.unit }}
+                                {% if form.unit.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.unit.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Location -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.location.id_for_label }}" class="form-label">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ form.location.label }}
+                                </label>
+                                {{ form.location }}
+                                {% if form.location.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.location.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Contact Phone -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.contact_phone.id_for_label }}" class="form-label">
+                                    <i class="fas fa-phone me-1"></i>{{ form.contact_phone.label }}
+                                </label>
+                                {{ form.contact_phone }}
+                                {% if form.contact_phone.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.contact_phone.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-images me-1"></i>Rasmlar (ixtiyoriy)
+                            </label>
+                            <div class="image-upload-area" id="image-upload-area">
+                                <i class="fas fa-cloud-upload-alt text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-2">Rasmlarni bu yerga tashlang yoki tanlang</p>
+                                <input type="file" name="images" multiple accept="image/*" class="form-control" id="image-input" style="display: none;">
+                            </div>
+                            <div id="image-preview" class="row mt-3"></div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save me-2"></i>E'lonni saqlash
+                            </button>
+                            <a href="{% url 'agroapp:home' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Bekor qilish
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.image-upload-area {
+    border: 2px dashed #28a745;
+    border-radius: 10px;
+    padding: 40px;
+    text-align: center;
+    background-color: #f8fff9;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.image-upload-area:hover {
+    background-color: #e8f5e8;
+    border-color: #1e7e34;
+}
+
+.image-upload-area.dragover {
+    background-color: #d4edda;
+    border-color: #155724;
+}
+
+.card.position-relative {
+    transition: transform 0.2s ease;
+}
+
+.card.position-relative:hover {
+    transform: scale(1.02);
+}
+
+.btn-danger.position-absolute {
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.btn-danger.position-absolute:hover {
+    opacity: 1;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Image upload preview
+document.getElementById('image-input').addEventListener('change', function(e) {
+    const files = e.target.files;
+    const preview = document.getElementById('image-preview');
+    preview.innerHTML = '';
+    
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            const col = document.createElement('div');
+            col.className = 'col-md-3 mb-2';
+            col.innerHTML = `
+                <div class="card position-relative">
+                    <button type="button" class="btn btn-danger btn-sm position-absolute" 
+                            style="top: 5px; right: 5px; z-index: 10;" 
+                            onclick="removeImage(${i})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <img src="${e.target.result}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                    <div class="card-body p-2">
+                        <small class="text-muted">${file.name}</small>
+                    </div>
+                </div>
+            `;
+            preview.appendChild(col);
+        }
+        
+        reader.readAsDataURL(file);
+    }
+});
+
+// Function to remove image
+function removeImage(index) {
+    const fileInput = document.getElementById('image-input');
+    const files = Array.from(fileInput.files);
+    
+    // Remove the file at the specified index
+    files.splice(index, 1);
+    
+    // Create a new FileList-like object
+    const dt = new DataTransfer();
+    files.forEach(file => dt.items.add(file));
+    fileInput.files = dt.files;
+    
+    // Trigger change event to update preview
+    fileInput.dispatchEvent(new Event('change'));
+}
+
+// Drag and drop functionality
+const dropZone = document.getElementById('image-upload-area');
+const fileInput = document.getElementById('image-input');
+
+// Click to select files
+dropZone.addEventListener('click', function() {
+    fileInput.click();
+});
+
+dropZone.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+});
+
+dropZone.addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+});
+
+dropZone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    fileInput.files = files;
+    fileInput.dispatchEvent(new Event('change'));
+});
+
+// Phone number formatting
+document.getElementById('{{ form.contact_phone.id_for_label }}').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.startsWith('998')) {
+        value = '+' + value;
+    } else if (value.startsWith('0')) {
+        value = '+998' + value.substring(1);
+    } else if (value.length > 0 && !value.startsWith('+')) {
+        value = '+998' + value;
+    }
+    e.target.value = value;
+});
+</script>
+{% endblock %} 

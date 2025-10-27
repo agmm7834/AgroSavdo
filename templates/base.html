@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AgroSavdo - Dehqonlar va sotib oluvchilar uchun platforma{% endblock %}</title>
+    {% load static %}
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Rating Styles */
+        .rating-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+        
+        .rating-stars .fas.fa-star,
+        .rating-stars .far.fa-star {
+            transition: all 0.2s ease;
+        }
+        
+        .rating-stars:hover .fas.fa-star {
+            transform: scale(1.1);
+        }
+        
+        .rating-badge {
+            background: linear-gradient(45deg, #ffc107, #ff8f00);
+            border: none;
+            box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+            font-weight: 600;
+        }
+        
+        .rating-card {
+            background: linear-gradient(135deg, #fff9c4, #fff59d);
+            border: 1px solid #ffd54f;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(255, 193, 7, 0.15);
+        }
+        
+        .rating-form-card {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border: 1px solid #2196f3;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.15);
+        }
+        
+        .review-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .review-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .rating-input select {
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 10px 15px;
+            background: #fff;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .rating-input select:focus {
+            border-color: #ff8f00;
+            box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+        }
+        
+        /* Responsive rating sizes */
+        .rating-small .rating-stars {
+            font-size: 0.8rem;
+        }
+        
+        .rating-medium .rating-stars {
+            font-size: 1.2rem;
+        }
+        
+        .rating-large .rating-stars {
+            font-size: 1.8rem;
+        }
+        
+        .rating-xl .rating-stars {
+            font-size: 2.5rem;
+        }
+        
+        /* Badge sizing */
+        .rating-badge-small {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+        }
+        
+        .rating-badge-medium {
+            font-size: 0.9rem;
+            padding: 6px 12px;
+        }
+        
+        .rating-badge-large {
+            font-size: 1.1rem;
+            padding: 8px 16px;
+        }
+        
+        .rating-badge-xl {
+            font-size: 1.3rem;
+            padding: 10px 20px;
+        }
+        
+        /* Announcement Detail Page Specific Styles */
+        .announcement-detail .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .announcement-detail .card-header {
+            border-radius: 12px 12px 0 0 !important;
+            padding: 1rem 1.5rem;
+        }
+        
+        .announcement-detail .card-body {
+            padding: 1.5rem;
+        }
+        
+        .announcement-detail .carousel {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .announcement-detail .carousel-item img {
+            border-radius: 8px;
+        }
+        
+        .announcement-detail .btn-group .btn {
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+        }
+        
+        .announcement-detail .list-group-item {
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 1px solid #e9ecef;
+        }
+        
+        .announcement-detail .list-group-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(2px);
+            transition: all 0.2s ease;
+        }
+        
+        /* Improved spacing for announcement detail */
+        .announcement-detail .mb-4 {
+            margin-bottom: 2rem !important;
+        }
+        
+        .announcement-detail .py-4 {
+            padding-top: 2rem !important;
+            padding-bottom: 2rem !important;
+        }
+        
+        .announcement-detail .py-5 {
+            padding-top: 3rem !important;
+            padding-bottom: 3rem !important;
+        }
+        
+        /* Better responsive design */
+        @media (max-width: 768px) {
+            .announcement-detail .rating-xl .rating-stars {
+                font-size: 2rem;
+            }
+            
+            .announcement-detail .rating-badge-xl {
+                font-size: 1.1rem;
+                padding: 8px 16px;
+            }
+            
+            .announcement-detail .card-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'agroapp:home' %}">
+                <i class="fas fa-seedling me-2"></i>AgroSavdo
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'agroapp:home' %}">
+                            <i class="fas fa-home me-1"></i>Bosh sahifa
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-th-large me-1"></i>Kategoriyalar
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for category in categories %}
+                            <li><a class="dropdown-item" href="{% url 'agroapp:category_announcements' category.id %}">{{ category.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                </ul>
+                
+                <!-- Search Form -->
+                <form class="d-flex me-3" method="GET" action="{% url 'agroapp:home' %}">
+                    <input class="form-control me-2" type="search" name="query" placeholder="Qidirish..." value="{{ request.GET.query }}">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+                
+                <!-- User Menu -->
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            {% if user.profile_image %}
+                            <img src="{{ user.profile_image.url }}" alt="Profil" class="rounded-circle me-1" style="width: 30px; height: 30px; object-fit: cover;">
+                            {% else %}
+                            <i class="fas fa-user-circle me-1"></i>
+                            {% endif %}
+                            {{ user.get_full_name|default:user.phone_number }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'agroapp:profile' %}">
+                                <i class="fas fa-user me-2"></i>Profil
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'agroapp:edit_profile' %}">
+                                <i class="fas fa-edit me-2"></i>Profilni tahrirlash
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'agroapp:change_password' %}">
+                                <i class="fas fa-key me-2"></i>Parolni o'zgartirish
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'agroapp:create_announcement' %}">
+                                <i class="fas fa-plus me-2"></i>Yangi e'lon
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'agroapp:logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Chiqish
+                            </a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'agroapp:login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Kirish
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'agroapp:register' %}">
+                            <i class="fas fa-user-plus me-1"></i>Ro'yxatdan o'tish
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-seedling me-2"></i>AgroSavdo</h5>
+                    <p class="mb-0">Dehqonlar va sotib oluvchilar uchun mahsulot e'lonlari platformasi</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">&copy; 2024 AgroSavdo. Barcha huquqlar himoyalangan.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

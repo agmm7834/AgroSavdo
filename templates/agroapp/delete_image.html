@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Rasmni o'chirish - AgroSavdo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-trash me-2"></i>Rasmni o'chirish
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h5 class="text-danger mb-3">Rasmni o'chirishni xohlaysizmi?</h5>
+                    
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <img src="{{ image.image.url }}" class="img-fluid mb-3" 
+                                 style="max-height: 300px; object-fit: cover;" alt="{{ image.caption }}">
+                            {% if image.caption %}
+                            <p class="card-text">{{ image.caption }}</p>
+                            {% endif %}
+                            {% if image.is_primary %}
+                            <span class="badge bg-success">Asosiy rasm</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Bu amalni qayta tiklab bo'lmaydi.
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{% url 'agroapp:edit_announcement' image.announcement.pk %}" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Bekor qilish
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>O'chirish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

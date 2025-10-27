@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - AgroSavdo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Заголовок категории -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-tags me-2"></i>{{ category.name }}
+                            </h2>
+                            {% if category.description %}
+                            <p class="mb-0">{{ category.description }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span class="badge bg-light text-dark fs-6">
+                                {{ total_announcements }} ta e'lon
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" action="{% url 'agroapp:category_announcements' category.id %}" class="row g-3">
+                        <div class="col-md-2">
+                            <label for="{{ search_form.user_type.id_for_label }}" class="form-label">{{ search_form.user_type.label }}</label>
+                            {{ search_form.user_type }}
+                        </div>
+                        <div class="col-md-2">
+                            <label for="{{ search_form.region_id.id_for_label }}" class="form-label">{{ search_form.region_id.label }}</label>
+                            {{ search_form.region_id }}
+                        </div>
+                        <div class="col-md-2">
+                            <label for="{{ search_form.query.id_for_label }}" class="form-label">{{ search_form.query.label }}</label>
+                            {{ search_form.query }}
+                        </div>
+                        <div class="col-md-2">
+                            <label for="{{ search_form.min_price.id_for_label }}" class="form-label">{{ search_form.min_price.label }}</label>
+                            {{ search_form.min_price }}
+                        </div>
+                        <div class="col-md-2">
+                            <label for="{{ search_form.max_price.id_for_label }}" class="form-label">{{ search_form.max_price.label }}</label>
+                            {{ search_form.max_price }}
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">&nbsp;</label>
+                            <a href="{% url 'agroapp:category_announcements' category.id %}" class="btn btn-outline-secondary w-100" title="Filtrlarni tozalash">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Info -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Natijalar
+                    {% if request.GET.query or request.GET.min_price or request.GET.max_price or request.GET.user_type or request.GET.region_id %}
+                        ({{ page_obj.paginator.count }} ta topildi)
+                    {% else %}
+                        ({{ total_announcements }})
+                    {% endif %}
+                </h5>
+                <div class="btn-group" role="group">
+                    <a href="?{% if request.GET.query %}query={{ request.GET.query }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price }}{% endif %}{% if request.GET.user_type %}&user_type={{ request.GET.user_type }}{% endif %}{% if request.GET.region_id %}&region_id={{ request.GET.region_id }}{% endif %}" 
+                       class="btn btn-outline-success {% if not request.GET.sort or request.GET.sort == 'latest' %}active{% endif %}">
+                        Barchasi
+                    </a>
+                    <a href="?sort=new{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price }}{% endif %}{% if request.GET.user_type %}&user_type={{ request.GET.user_type }}{% endif %}{% if request.GET.region_id %}&region_id={{ request.GET.region_id }}{% endif %}" 
+                       class="btn btn-outline-success {% if request.GET.sort == 'new' %}active{% endif %}">
+                        Yangi
+                    </a>
+                    <a href="?sort=cheap{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price }}{% endif %}{% if request.GET.user_type %}&user_type={{ request.GET.user_type }}{% endif %}{% if request.GET.region_id %}&region_id={{ request.GET.region_id }}{% endif %}" 
+                       class="btn btn-outline-success {% if request.GET.sort == 'cheap' %}active{% endif %}">
+                        Arzon
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Объявления -->
+    {% if page_obj %}
+    <div class="row">
+        {% for announcement in page_obj %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <!-- Изображение -->
+                {% if announcement.images.first %}
+                <img src="{{ announcement.images.first.image.url }}" class="card-img-top" 
+                     style="height: 200px; object-fit: cover;" alt="{{ announcement.title }}">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                     style="height: 200px;">
+                    <i class="fas fa-image text-muted" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <!-- Заголовок -->
+                    <h5 class="card-title">
+                        <a href="{% url 'agroapp:announcement_detail' announcement.pk %}" 
+                           class="text-decoration-none text-dark">
+                            {{ announcement.title }}
+                        </a>
+                    </h5>
+                    
+                    <!-- Описание -->
+                    <p class="card-text text-muted">
+                        {{ announcement.description|truncatewords:15 }}
+                    </p>
+                    
+                    <!-- Цена и количество -->
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <span class="text-success fw-bold">
+                                <i class="fas fa-dollar-sign me-1"></i>{{ announcement.price|floatformat:0 }} so'm
+                            </span>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span class="text-primary">
+                                <i class="fas fa-boxes me-1"></i>{{ announcement.quantity }} {{ announcement.unit }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Местоположение -->
+                    <p class="card-text">
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ announcement.location }}
+                        </small>
+                    </p>
+                </div>
+                
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <!-- Информация о продавце -->
+                        <div class="d-flex align-items-center">
+                            {% if announcement.user.profile_image %}
+                            <img src="{{ announcement.user.profile_image.url }}" 
+                                 class="rounded-circle me-2" style="width: 30px; height: 30px; object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2" 
+                                 style="width: 30px; height: 30px;">
+                                <i class="fas fa-user text-white" style="font-size: 0.8rem;"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <small class="text-muted">{{ announcement.user.get_full_name }}</small>
+                                <br>
+                                <small class="text-muted">{{ announcement.user.get_user_type_display }}</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Рейтинг -->
+                        {% if announcement.avg_rating %}
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <span class="text-warning rating-stars rating-small">
+                                    {% for i in "12345" %}
+                                    {% if forloop.counter <= announcement.avg_rating %}
+                                    <i class="fas fa-star"></i>
+                                    {% else %}
+                                    <i class="far fa-star"></i>
+                                    {% endif %}
+                                    {% endfor %}
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="badge rating-badge rating-badge-small me-1">
+                                    {{ announcement.avg_rating|floatformat:1 }}
+                                </span>
+                                <small class="text-muted">reyting</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if page_obj.has_other_pages %}
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Нет объявлений -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-search text-muted mb-3" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mb-3">Bu kategoriyada hali e'lonlar yo'q</h4>
+                    <p class="text-muted mb-4">
+                        {{ category.name }} kategoriyasida faol e'lonlar mavjud emas.
+                    </p>
+                    <a href="{% url 'agroapp:home' %}" class="btn btn-success">
+                        <i class="fas fa-home me-1"></i>Bosh sahifaga qaytish
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

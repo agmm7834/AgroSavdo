@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profil - AgroSavdo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Profile Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center">
+                            {% if user.profile_image %}
+                            <img src="{{ user.profile_image.url }}" alt="Profil rasmi" 
+                                 class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" 
+                                 style="width: 150px; height: 150px;">
+                                <i class="fas fa-user text-muted" style="font-size: 4rem;"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h3 class="mb-2">{{ user.get_full_name|default:user.phone_number }}</h3>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-phone me-2"></i>{{ user.phone_number }}
+                                    </p>
+                                    {% if user.email %}
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-envelope me-2"></i>{{ user.email }}
+                                    </p>
+                                    {% endif %}
+                                    <p class="mb-2">
+                                        <span class="badge bg-info">{{ user.get_user_type_display }}</span>
+                                    </p>
+                                    {% if user.rating > 0 %}
+                                    <div class="mb-2">
+                                        <span class="text-warning">
+                                            {% for i in "12345" %}
+                                            {% if forloop.counter <= user.rating %}
+                                            <i class="fas fa-star"></i>
+                                            {% else %}
+                                            <i class="far fa-star"></i>
+                                            {% endif %}
+                                            {% endfor %}
+                                        </span>
+                                        <span class="text-muted ms-2">({{ user.rating }} yulduz)</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <a href="{% url 'agroapp:edit_profile' %}" class="btn btn-outline-success mb-2">
+                                        <i class="fas fa-edit me-1"></i>Profilni tahrirlash
+                                    </a>
+                                    <a href="{% url 'agroapp:create_announcement' %}" class="btn btn-success">
+                                        <i class="fas fa-plus me-1"></i>Yangi e'lon
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle text-success" style="font-size: 2rem;"></i>
+                    <h4 class="mt-2">{{ active_count }}</h4>
+                    <p class="text-muted mb-0">Faol e'lonlar</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-edit text-warning" style="font-size: 2rem;"></i>
+                    <h4 class="mt-2">{{ draft_count }}</h4>
+                    <p class="text-muted mb-0">Qoralama</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-times-circle text-danger" style="font-size: 2rem;"></i>
+                    <h4 class="mt-2">{{ inactive_count }}</h4>
+                    <p class="text-muted mb-0">O'chirilgan</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star text-warning" style="font-size: 2rem;"></i>
+                    <h4 class="mt-2">{{ average_rating }}</h4>
+                    <p class="text-muted mb-0">O'rtacha reyting</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="announcements-tab" data-bs-toggle="tab" 
+                            data-bs-target="#announcements" type="button" role="tab">
+                        <i class="fas fa-list me-1"></i>E'lonlar
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="ratings-tab" data-bs-toggle="tab" 
+                            data-bs-target="#ratings" type="button" role="tab">
+                        <i class="fas fa-star me-1"></i>Reytinglar
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="password-tab" data-bs-toggle="tab" 
+                            data-bs-target="#password" type="button" role="tab">
+                        <i class="fas fa-key me-1"></i>Parol
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="profileTabsContent">
+                <!-- Announcements Tab -->
+                <div class="tab-pane fade show active" id="announcements" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            {% if announcements %}
+                            <div class="row">
+                                {% for announcement in announcements %}
+                                <div class="col-lg-6 mb-3">
+                                    <div class="card h-100">
+                                        <div class="row g-0">
+                                            <div class="col-md-4">
+                                                {% if announcement.images.first %}
+                                                <img src="{{ announcement.images.first.image.url }}" 
+                                                     class="img-fluid rounded-start h-100" 
+                                                     style="object-fit: cover; height: 150px;">
+                                                {% else %}
+                                                <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                                    <i class="fas fa-image text-muted"></i>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <h6 class="card-title mb-0">{{ announcement.title }}</h6>
+                                                        <span class="badge bg-{% if announcement.status == 'active' %}success{% elif announcement.status == 'draft' %}warning{% else %}danger{% endif %}">
+                                                            {{ announcement.get_status_display }}
+                                                        </span>
+                                                    </div>
+                                                    <p class="card-text small text-muted">
+                                                        {{ announcement.description|truncatewords:10 }}
+                                                    </p>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="fw-bold text-success">{{ announcement.price|floatformat:0 }} so'm</span>
+                                                        <small class="text-muted">{{ announcement.created_at|date:"d.m.Y" }}</small>
+                                                    </div>
+                                                    <div class="mt-2">
+                                                        <a href="{% url 'agroapp:announcement_detail' announcement.pk %}" 
+                                                           class="btn btn-sm btn-outline-success me-1">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <a href="{% url 'agroapp:edit_announcement' announcement.pk %}" 
+                                                           class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a href="{% url 'agroapp:delete_announcement' announcement.pk %}" 
+                                                           class="btn btn-sm btn-outline-danger"
+                                                           onclick="return confirm('E\'lonni o\'chirishni xohlaysizmi?')">
+                                                            <i class="fas fa-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-list text-muted" style="font-size: 4rem;"></i>
+                                <h5 class="mt-3 text-muted">Hech qanday e'lon yo'q</h5>
+                                <p class="text-muted">Birinchi e'loningizni yarating!</p>
+                                <a href="{% url 'agroapp:create_announcement' %}" class="btn btn-success">
+                                    <i class="fas fa-plus me-2"></i>Yangi e'lon
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ratings Tab -->
+                <div class="tab-pane fade" id="ratings" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            {% if received_ratings %}
+                            <div class="row">
+                                {% for rating in received_ratings %}
+                                <div class="col-12 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="mb-1">{{ rating.announcement.title }}</h6>
+                                                    <p class="text-muted small mb-2">
+                                                        {{ rating.announcement.description|truncatewords:15 }}
+                                                    </p>
+                                                    {% if rating.comment %}
+                                                    <p class="mb-2">{{ rating.comment }}</p>
+                                                    {% endif %}
+                                                    <small class="text-muted">
+                                                        {{ rating.created_at|date:"d.m.Y H:i" }} da 
+                                                        <strong>{{ rating.rater.get_full_name|default:rating.rater.phone_number }}</strong> 
+                                                        tomonidan baholandi
+                                                    </small>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="text-warning mb-1">
+                                                        {% for i in "12345" %}
+                                                        {% if forloop.counter <= rating.rating %}
+                                                        <i class="fas fa-star"></i>
+                                                        {% else %}
+                                                        <i class="far fa-star"></i>
+                                                        {% endif %}
+                                                        {% endfor %}
+                                                    </div>
+                                                    <span class="badge bg-success">{{ rating.rating }}/5</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-star text-muted" style="font-size: 4rem;"></i>
+                                <h5 class="mt-3 text-muted">Hech qanday reyting yo'q</h5>
+                                <p class="text-muted">Sizning e'lonlaringizga hali baho berilmagan</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password Tab -->
+                <div class="tab-pane fade" id="password" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row justify-content-center">
+                                <div class="col-md-8">
+                                    <div class="text-center mb-4">
+                                        <i class="fas fa-key text-primary" style="font-size: 3rem;"></i>
+                                        <h5 class="mt-3">Parolni o'zgartirish</h5>
+                                        <p class="text-muted">Xavfsizlik uchun parolingizni muntazam o'zgartiring</p>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <a href="{% url 'agroapp:change_password' %}" class="btn btn-success btn-lg">
+                                            <i class="fas fa-key me-2"></i>Parolni o'zgartirish
+                                        </a>
+                                    </div>
+                                    
+                                    <div class="mt-4">
+                                        <div class="alert alert-info">
+                                            <h6><i class="fas fa-info-circle me-2"></i>Xavfsizlik maslahatlari:</h6>
+                                            <ul class="mb-0">
+                                                <li>Kuchli parol ishlatish (harflar, raqamlar va belgilar)</li>
+                                                <li>Parolni boshqalar bilan ulashmang</li>
+                                                <li>Muntazam ravishda parolni o'zgartiring</li>
+                                                <li>Boshqa saytlarda bir xil parol ishlatmang</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

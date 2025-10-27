@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}E'lonni o'chirish - AgroSavdo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>E'lonni o'chirish
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h5 class="text-danger mb-3">E'lonni o'chirishni xohlaysizmi?</h5>
+                    
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ announcement.title }}</h6>
+                            <p class="card-text text-muted">{{ announcement.description|truncatewords:20 }}</p>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-success">
+                                        <i class="fas fa-dollar-sign me-1"></i>{{ announcement.price|floatformat:0 }} so'm
+                                    </small>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-primary">
+                                        <i class="fas fa-boxes me-1"></i>{{ announcement.quantity }} {{ announcement.unit }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Bu amalni qayta tiklab bo'lmaydi. Barcha rasmlar va baholar ham o'chiriladi.
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{% url 'agroapp:announcement_detail' announcement.pk %}" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Bekor qilish
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>O'chirish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
